@@ -1,0 +1,10 @@
+# Local logs produced by the helper scripts
+*.log
+host-check-*.log
+
+# Editor and OS files
+*.swp
+*~
+.DS_Store
+.vscode/
+.idea/

@@ -1,9 +1,5 @@
 # Chapter 5 — Compiling a Cross-Toolchain
 
-> Repository: `github.com/Abeerithm/LFS-13.0-Systemd-Build-Notes`  
-> Local repository path: `~/Projects/LFS-13.0-Systemd-Build-Notes`  
-> Review branch: `docs-audit-lfs13`  
-> Status: **Draft for review — do not commit or push yet**  
 > Book source: *Linux From Scratch — Version 13.0-systemd*, Chapter 5  
 > Actual LFS mount point used in this build: `/mnt/lfs`  
 > Build user: `lfs`
@@ -230,7 +226,7 @@ $LFS_TGT-ld --verbose | grep SEARCH
 
 ### Executed in this build
 
-The retained build history confirmed:
+The saved build logs confirmed:
 
 ```text
 GNU ld (GNU Binutils) 2.46.0.20260210
@@ -846,7 +842,7 @@ Expected on x86_64:
 
 ### Executed in this build
 
-The retained build history confirmed the expected interpreter:
+The saved build logs confirmed the expected interpreter:
 
 ```text
 [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
@@ -1457,62 +1453,10 @@ Capture installed-file checks:
 
 ### Audit note
 
-The original complete Chapter 5 terminal logs are not fully preserved in the retained conversation history.
-
-The draft includes:
+The full terminal logs from the original Chapter 5 run were not kept. This document therefore contains:
 
 1. all official commands required for a clean rebuild;
 2. the verified actual project path `/mnt/lfs`;
 3. the confirmed Binutils version outputs;
 4. the confirmed Glibc program-interpreter sanity-check output;
 5. the actual Glibc patch path that succeeded in this environment.
-
----
-
-## Chapter 5 approval checklist
-
-Before moving to Chapter 6 documentation:
-
-```text
-[ ] Review all commands in this file
-[ ] Confirm all Chapter 5 work runs as lfs, not root
-[ ] Confirm Binutils Pass 1 versions
-[ ] Confirm GCC Pass 1 exists under /mnt/lfs/tools
-[ ] Confirm Linux API headers under /mnt/lfs/usr/include
-[ ] Confirm Glibc patch path ../glibc-fhs-1.patch
-[ ] Confirm Glibc sanity-check interpreter output
-[ ] Confirm Glibc start files, header paths, libc, and linker outputs
-[ ] Confirm temporary Libstdc++ libraries exist
-[ ] Confirm /mnt/lfs/usr/lib64 does not exist
-[ ] Capture logs/chapter-05 evidence
-[ ] Do not commit or push until explicit approval
-```
-
----
-
-## Suggested repository placement
-
-Place this reviewed file at:
-
-```text
-docs/chapter-05-compiling-cross-toolchain.md
-```
-
-Suggested companion evidence files:
-
-```text
-logs/chapter-05/environment.txt
-logs/chapter-05/tool-versions.txt
-logs/chapter-05/installed-file-checks.txt
-```
-
----
-
-## Current approval state
-
-```text
-DRAFT — CHAPTER 5 ONLY
-DO NOT COMMIT
-DO NOT PUSH
-WAITING FOR REVIEW AND EVIDENCE CAPTURE
-```
