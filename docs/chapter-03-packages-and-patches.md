@@ -1,9 +1,5 @@
 # Chapter 3 — Packages and Patches
 
-> Repository: `github.com/Abeerithm/LFS-13.0-Systemd-Build-Notes`  
-> Local repository path: `~/Projects/LFS-13.0-Systemd-Build-Notes`  
-> Review branch: `docs-audit-lfs13`  
-> Status: **Draft for review — do not commit or push yet**  
 > Book source: *Linux From Scratch — Version 13.0-systemd*, Chapter 3  
 > Actual LFS mount point used in this build: `/mnt/lfs`
 
@@ -75,7 +71,7 @@ Do not silently substitute package versions during a rebuild.
 Any deliberate version replacement must be documented explicitly in:
 
 ```text
-docs/troubleshooting/
+docs/engineering-challenges.md
 ```
 
 with the reason, source, and validation result.
@@ -168,7 +164,7 @@ This is the same protection model commonly used for:
 To make this repository reproducible without consulting the book again, store the exact LFS 13.0-systemd manifest files in the repository:
 
 ```text
-manifests/chapter-03/wget-list-systemd
+the LFS book's `wget-list-systemd`
 manifests/chapter-03/md5sums
 ```
 
@@ -195,7 +191,7 @@ For a clean rebuild:
 ```bash
 REPO_ROOT=~/Projects/LFS-13.0-Systemd-Build-Notes
 
-cp -v "$REPO_ROOT/manifests/chapter-03/wget-list-systemd" \
+cp -v "$REPO_ROOT/the LFS book's `wget-list-systemd`" \
       "$LFS/sources/"
 
 cp -v "$REPO_ROOT/manifests/chapter-03/md5sums" \
@@ -354,7 +350,7 @@ popd
 
 ### Audit note
 
-The original complete `md5sum -c` output is not preserved in the retained chat transcript.
+The original complete `md5sum -c` output is not preserved in the saved build notes.
 
 Before Chapter 3 is marked final, rerun the checksum validation and add:
 
@@ -426,7 +422,7 @@ top-level package files owned by: root:root
 The complete package URL list must be stored in:
 
 ```text
-manifests/chapter-03/wget-list-systemd
+the LFS book's `wget-list-systemd`
 ```
 
 The complete checksum list must be stored in:
@@ -492,10 +488,10 @@ tzdata2025c.tar.gz
 The list above is not a substitute for:
 
 ```text
-manifests/chapter-03/wget-list-systemd
+the LFS book's `wget-list-systemd`
 ```
 
-It records the archives already encountered in the actual build transcript.
+It records the archives already encountered in the actual build logs.
 
 The pinned manifest is the authoritative full inventory for a complete rebuild.
 
@@ -521,7 +517,7 @@ The book states that the total required patch size is approximately:
 
 ### Patches already used successfully in this build
 
-The transcript confirms successful application of:
+The build notes confirms successful application of:
 
 ```text
 glibc-fhs-1.patch
@@ -646,7 +642,7 @@ sudo chmod -v a+wt "$LFS/sources"
 
 REPO_ROOT=~/Projects/LFS-13.0-Systemd-Build-Notes
 
-cp -v "$REPO_ROOT/manifests/chapter-03/wget-list-systemd" \
+cp -v "$REPO_ROOT/the LFS book's `wget-list-systemd`" \
       "$LFS/sources/"
 
 cp -v "$REPO_ROOT/manifests/chapter-03/md5sums" \
@@ -753,54 +749,5 @@ configure
 Use the exact release archives pinned by:
 
 ```text
-manifests/chapter-03/wget-list-systemd
-```
-
----
-
-## Chapter 3 approval checklist
-
-Before this file is marked final:
-
-```text
-[ ] Copy the actual wget-list-systemd into manifests/chapter-03/
-[ ] Copy the actual md5sums into manifests/chapter-03/
-[ ] Capture a fresh full md5sum verification log
-[ ] Capture the exact source inventory
-[ ] Capture /mnt/lfs/sources permissions
-[ ] Capture required patch verification output
-[ ] Review the file
-[ ] Do not commit or push until explicit approval
-```
-
----
-
-## Suggested repository placement
-
-Place this reviewed file at:
-
-```text
-docs/chapter-03-packages-and-patches.md
-```
-
-Suggested companion files:
-
-```text
-manifests/chapter-03/wget-list-systemd
-manifests/chapter-03/md5sums
-logs/chapter-03/sources-directory-permissions.txt
-logs/chapter-03/source-inventory.txt
-logs/chapter-03/md5sum-check-output.txt
-logs/chapter-03/required-patches-check.txt
-```
-
----
-
-## Current approval state
-
-```text
-DRAFT — CHAPTER 3 ONLY
-DO NOT COMMIT
-DO NOT PUSH
-WAITING FOR REVIEW AND MANIFEST CAPTURE
+the LFS book's `wget-list-systemd`
 ```

@@ -1,9 +1,5 @@
 # Chapter 7 — Entering Chroot and Building Additional Temporary Tools
 
-> Repository: `github.com/Abeerithm/LFS-13.0-Systemd-Build-Notes`  
-> Local repository path: `~/Projects/LFS-13.0-Systemd-Build-Notes`  
-> Review branch: `docs-audit-lfs13`  
-> Status: **Draft for review — do not commit or push yet**  
 > Book source: *Linux From Scratch — Version 13.0-systemd*, Chapter 7  
 > Actual LFS mount point used in this build: `/mnt/lfs`  
 > Build mode before chroot: `root` on Debian host  
@@ -117,7 +113,7 @@ root
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 root
@@ -163,7 +159,7 @@ root root
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/etc    root root
@@ -210,7 +206,7 @@ mkdir -pv $LFS/{dev,proc,sys,run}
 
 ### Executed in this build
 
-The retained transcript confirmed creation of:
+The saved build notes confirmed creation of:
 
 ```text
 /mnt/lfs/dev
@@ -247,7 +243,7 @@ findmnt "$LFS/dev"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 TARGET       SOURCE FSTYPE   OPTIONS
@@ -288,7 +284,7 @@ findmnt "$LFS/run"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/dev/pts devpts devpts rw,relatime,gid=5,mode=620,ptmxmode=000
@@ -337,7 +333,7 @@ findmnt "$LFS/dev/shm" || ls -ld "$LFS/dev/shm"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/dev/shm tmpfs tmpfs rw,nosuid,nodev,relatime,inode64
@@ -451,7 +447,7 @@ The cross-toolchain is no longer used after entering chroot.
 
 ### Executed in this build
 
-The retained transcript confirmed entry into chroot with the prompt:
+The saved build notes confirmed entry into chroot with the prompt:
 
 ```text
 (lfs chroot) I have no name!:/#
@@ -517,7 +513,7 @@ mkdir -pv /{boot,home,mnt,opt,srv}
 
 ### Executed in this build
 
-The retained transcript confirmed creation of:
+The saved build notes confirmed creation of:
 
 ```text
 /boot
@@ -580,7 +576,7 @@ man8
 
 ### Executed in this build
 
-The retained transcript confirmed creation of the required directories, including:
+The saved build notes confirmed creation of the required directories, including:
 
 ```text
 /etc/opt
@@ -627,7 +623,7 @@ Expected:
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /var/run  -> /run
@@ -668,7 +664,7 @@ drwxrwxrwt /var/tmp
 
 ### Executed in this build
 
-The retained transcript confirmed exactly these permission patterns.
+The saved build notes confirmed exactly these permission patterns.
 
 ---
 
@@ -726,7 +722,7 @@ Expected:
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /etc/mtab -> /proc/self/mounts
@@ -751,7 +747,7 @@ cat /etc/hosts
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 127.0.0.1 localhost debian
@@ -795,7 +791,7 @@ cat /etc/passwd
 
 ### Executed in this build
 
-The retained transcript confirmed the expected `/etc/passwd` entries.
+The saved build notes confirmed the expected `/etc/passwd` entries.
 
 ---
 
@@ -848,7 +844,7 @@ cat /etc/group
 
 ### Executed in this build
 
-The retained transcript confirmed the expected `/etc/group` entries.
+The saved build notes confirmed the expected `/etc/group` entries.
 
 ---
 
@@ -881,7 +877,7 @@ tester:x:101:
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 tester:x:101:101::/home/tester:/bin/bash
@@ -909,7 +905,7 @@ A fresh login shell resolves the root username correctly.
 
 ### Executed in this build
 
-The retained transcript confirmed the prompt changed from:
+The saved build notes confirmed the prompt changed from:
 
 ```text
 (lfs chroot) I have no name!:/#
@@ -950,7 +946,7 @@ Expected:
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 -rw------- 1 root root ... /var/log/btmp
@@ -1015,7 +1011,7 @@ ls -l /usr/bin/{msgfmt,msgmerge,xgettext}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /usr/bin/msgfmt
@@ -1080,7 +1076,7 @@ ls -l /usr/bin/bison
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 bison (GNU Bison) 3.8.2
@@ -1169,7 +1165,7 @@ ls -l /usr/bin/perl
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 This is perl 5, version 42, subversion 0 (v5.42.0) built for x86_64-linux
@@ -1271,7 +1267,7 @@ ls -l /usr/bin/python3
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 Python 3.14.3
@@ -1341,7 +1337,7 @@ ls -l /usr/bin/{makeinfo,info}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 texi2any (GNU texinfo) 7.2
@@ -1400,7 +1396,7 @@ mkdir -pv /var/lib/hwclock
 
 ### Executed in this build
 
-The retained transcript confirmed creation of:
+The saved build notes confirmed creation of:
 
 ```text
 /var/lib/hwclock
@@ -1451,7 +1447,7 @@ ls -l /usr/sbin/{blkid,fdisk}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /usr/bin/lsblk
@@ -1499,7 +1495,7 @@ du -sh /usr/share/{info,man,doc}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 4.0K /usr/share/info
@@ -1531,7 +1527,7 @@ no output
 
 ### Executed in this build
 
-The retained transcript confirmed no `.la` files remained.
+The saved build notes confirmed no `.la` files remained.
 
 ---
 
@@ -1555,7 +1551,7 @@ Expected:
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /tools removed
@@ -2012,68 +2008,4 @@ After leaving chroot, copy:
 ```bash
 cp -v "$LFS/sources/chapter-07-temporary-tools.txt" \
       "$REPO_ROOT/logs/chapter-07/"
-```
-
----
-
-# Chapter 7 approval checklist
-
-Before moving to Chapter 8 documentation:
-
-```text
-[ ] Review all commands in this file
-[ ] Confirm ownership transferred from lfs to root
-[ ] Confirm virtual kernel filesystems are mounted
-[ ] Confirm chroot command
-[ ] Confirm full directory hierarchy
-[ ] Confirm /usr/lib64 does not exist
-[ ] Confirm /etc/mtab -> /proc/self/mounts
-[ ] Confirm /etc/hosts
-[ ] Confirm /etc/passwd
-[ ] Confirm /etc/group
-[ ] Confirm tester account and /home/tester
-[ ] Confirm prompt changed from "I have no name!" to root
-[ ] Confirm login log files and permissions
-[ ] Confirm Gettext temporary tools
-[ ] Confirm Bison 3.8.2
-[ ] Confirm Perl 5.42.0
-[ ] Confirm Python 3.14.3
-[ ] Confirm temporary Python SSL warning is documented
-[ ] Confirm Texinfo 7.2
-[ ] Confirm Util-linux 2.41.3
-[ ] Confirm temporary documentation removed
-[ ] Confirm .la files removed
-[ ] Confirm /tools removed
-[ ] Create VirtualBox snapshot or official archive backup
-[ ] Capture logs/chapter-07 evidence
-[ ] Do not commit or push until explicit approval
-```
-
----
-
-## Suggested repository placement
-
-Place this reviewed file at:
-
-```text
-docs/chapter-07-entering-chroot-and-temporary-tools.md
-```
-
-Suggested companion evidence files:
-
-```text
-logs/chapter-07/virtual-filesystems.txt
-logs/chapter-07/chapter-07-accounts.txt
-logs/chapter-07/chapter-07-temporary-tools.txt
-```
-
----
-
-## Current approval state
-
-```text
-DRAFT — CHAPTER 7 ONLY
-DO NOT COMMIT
-DO NOT PUSH
-WAITING FOR REVIEW AND EVIDENCE CAPTURE
 ```

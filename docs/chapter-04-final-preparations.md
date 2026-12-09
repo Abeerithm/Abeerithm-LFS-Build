@@ -1,9 +1,5 @@
 # Chapter 4 — Final Preparations
 
-> Repository: `github.com/Abeerithm/LFS-13.0-Systemd-Build-Notes`  
-> Local repository path: `~/Projects/LFS-13.0-Systemd-Build-Notes`  
-> Review branch: `docs-audit-lfs13`  
-> Status: **Draft for review — do not commit or push yet**  
 > Book source: *Linux From Scratch — Version 13.0-systemd*, Chapter 4  
 > Actual LFS mount point used in this build: `/mnt/lfs`
 
@@ -917,7 +913,7 @@ The tests help verify that newly built programs behave as expected.
 4. Save meaningful failures and successful fixes under:
 
 ```text
-docs/troubleshooting/
+docs/engineering-challenges.md
 ```
 
 ### Environment-specific lesson from this build
@@ -1152,65 +1148,6 @@ Capture the final `lfs` environment from the `lfs` shell:
 
 ### Audit note
 
-The original terminal output from Chapter 4 is not fully preserved in the retained conversation history.
+The original terminal output from Chapter 4 is not fully preserved in the saved build notes.
 
 Before marking this chapter final, rerun or capture the non-destructive verification commands and add the resulting logs.
-
----
-
-## Chapter 4 approval checklist
-
-Before moving to Chapter 5 documentation:
-
-```text
-[ ] Review all commands in this file
-[ ] Confirm /mnt/lfs is mounted
-[ ] Confirm /mnt/lfs/bin -> usr/bin
-[ ] Confirm /mnt/lfs/lib -> usr/lib
-[ ] Confirm /mnt/lfs/sbin -> usr/sbin
-[ ] Confirm /mnt/lfs/lib64 exists on x86_64
-[ ] Confirm /mnt/lfs/usr/lib64 does not exist
-[ ] Confirm /mnt/lfs/tools exists
-[ ] Confirm the lfs user and group exist
-[ ] Confirm the lfs user owns the temporary-build directories
-[ ] Confirm .bash_profile content
-[ ] Confirm .bashrc content
-[ ] Confirm PATH starts with /mnt/lfs/tools/bin
-[ ] Confirm LFS_TGT=x86_64-lfs-linux-gnu
-[ ] Confirm LC_ALL=POSIX
-[ ] Confirm CONFIG_SITE=/mnt/lfs/usr/share/config.site
-[ ] Confirm hashall is off
-[ ] Confirm MAKEFLAGS has a bounded -j value
-[ ] Capture logs/chapter-04 evidence
-[ ] Do not commit or push until explicit approval
-```
-
----
-
-## Suggested repository placement
-
-Place this reviewed file at:
-
-```text
-docs/chapter-04-final-preparations.md
-```
-
-Suggested companion evidence files:
-
-```text
-logs/chapter-04/lfs-directory-layout.txt
-logs/chapter-04/lfs-user.txt
-logs/chapter-04/lfs-group.txt
-logs/chapter-04/lfs-environment.txt
-```
-
----
-
-## Current approval state
-
-```text
-DRAFT — CHAPTER 4 ONLY
-DO NOT COMMIT
-DO NOT PUSH
-WAITING FOR REVIEW AND EVIDENCE CAPTURE
-```

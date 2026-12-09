@@ -119,10 +119,12 @@ LFS-13.0-Systemd-Build-Notes/
 │   ├── chapter-08-installing-basic-system-software.md
 │   ├── chapter-09-system-configuration.md
 │   ├── chapter-10-making-lfs-system-bootable.md
-│   └── chapter-11-the-end.md
+│   ├── chapter-11-the-end.md
+│   ├── engineering-challenges.md
+│   └── kernel-and-hardening.md
+├── benchmarks/
 ├── screenshots/
-├── scripts/
-└── troubleshooting/
+└── scripts/
 ```
 
 ---
@@ -142,25 +144,15 @@ Completed major stages include:
 * cross-compiling temporary tools;
 * entering the `chroot` environment;
 * completing additional temporary tools inside chroot;
-* starting Chapter 8 final system software builds.
+* completing Chapter 8 final system software (31 July 2026).
 
-The current active build stage is:
-
-```text
-Chapter 8 — Installing Basic System Software
-```
-
-The current/next package is:
+The current build stage is:
 
 ```text
-Tcl 8.6.17
+Chapter 10 — Linux 6.18.10 kernel configuration and build
 ```
 
-The current working directory inside chroot is:
-
-```bash
-/sources/tcl8.6.17/unix
-```
+See the [README](../README.md#build-pipeline) for the up-to-date status.
 
 ---
 

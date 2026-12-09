@@ -1,296 +1,137 @@
-# Linux From Scratch 13.0-systemd Build Notes
+# Linux From Scratch 13.0-systemd: Build Notes
 
-This repository documents my practical journey of building a Linux system from source using the official Linux From Scratch 13.0-systemd book.
+A Linux system built from source, package by package, following the [Linux From Scratch](https://www.linuxfromscratch.org/) 13.0-systemd book, with the engineering record kept alongside it: the build stages, the design decisions, every test failure and how it was diagnosed, and the hardening choices for the kernel.
 
-This project is maintained by Abeer Alkhalifa as part of a Linux systems documentation portfolio.
+> **Status:** Chapters 1 to 8 are complete. The permanent userspace (GCC 15.2.0, Glibc 2.43, systemd 259.1) is built and verified. **Linux 6.18.10 is being configured and built now** (Chapter 10). The system has not booted yet.
 
-The purpose of this project is to understand how a Linux system is built from the ground up, starting from host preparation and the temporary toolchain, then entering the chroot environment, and finally building a complete bootable Linux system.
-
----
-
-## Project Goal
-
-The main goals of this project are:
-
-* Build Linux From Scratch manually step by step.
-* Document each chapter clearly.
-* Record commands, errors, fixes, and lessons learned.
-* Create a clean technical reference for future Linux system customization.
-* Build a strong foundation for creating controlled Linux environments for academic and lab use.
+Maintained by **Abeer Alkhalifa**.
 
 ---
 
-## Base Information
+## Contents
 
-| Item                 | Details                         |
-| -------------------- | ------------------------------- |
-| LFS Version          | 13.0-systemd                    |
-| Host System          | Debian on VirtualBox            |
-| Build Path           | `/mnt/lfs`                      |
-| Target Architecture  | x86_64                          |
-| Init System          | systemd                         |
-| Documentation Folder | `docs/`                         |
-| Main Book            | Linux From Scratch 13.0-systemd |
+- [Architecture](#architecture)
+- [Build pipeline](#build-pipeline)
+- [Design decisions](#design-decisions)
+- [Security and hardening](#security-and-hardening)
+- [Verification and testing](#verification-and-testing)
+- [Benchmarks](#benchmarks)
+- [Repository layout](#repository-layout)
+- [Roadmap](#roadmap)
 
 ---
 
-## Repository Structure
+## Architecture
+
+The build runs across three nested environments. Each layer is used to build the next one, and is then left behind.
+
+```mermaid
+flowchart TB
+    subgraph WS["Workstation (Zorin OS)"]
+        DOCS["Documentation and Git"]
+        subgraph VM["VirtualBox VM: Debian 13 host"]
+            HOSTTC["Host toolchain<br/>(Debian GCC, Binutils)"]
+            subgraph LFSP["/mnt/lfs: dedicated LFS partition"]
+                CROSS["Stage 1: cross-toolchain<br/>$LFS/tools · x86_64-lfs-linux-gnu"]
+                TEMP["Stage 2: temporary tools<br/>cross-compiled into $LFS/usr"]
+                CHROOT["Stage 3: chroot<br/>temporary system, isolated from the host"]
+                FINAL["Stage 4: final system<br/>Glibc 2.43 · GCC 15.2.0 · systemd 259.1"]
+                BOOT["Stage 5: kernel 6.18.10 + GRUB 2.14<br/>(in progress)"]
+            end
+        end
+    end
+    HOSTTC --> CROSS --> TEMP --> CHROOT --> FINAL --> BOOT
+```
+
+The key property is **isolation from the host**. The cross-toolchain uses a custom target triplet (`x86_64-lfs-linux-gnu`), so the host's compiler and libraries cannot leak into the new system. After Chapter 7, every build runs inside `chroot` with a clean environment (`env -i`), and `/tools` is deleted once the final system can rebuild itself.
+
+## Build pipeline
+
+| Stage | Book chapters | What is produced | Status |
+|---|---|---|---|
+| 0. Host preparation | 2 to 4 | Partition, `lfs` user, clean environment, verified sources | ✅ Done |
+| 1. Cross-toolchain | 5 | Binutils and GCC pass 1, Linux API headers, Glibc, Libstdc++ | ✅ Done |
+| 2. Temporary tools | 6 | Core utilities cross-compiled into `$LFS` | ✅ Done |
+| 3. Chroot and temporary system | 7 | Virtual filesystems, directory tree, Perl, Python, and others | ✅ Done |
+| 4. Final system | 8 | About 80 packages built natively, each with its test suite | ✅ Done (31 Jul 2026) |
+| 5. System configuration | 9 | Network, locale, systemd defaults | ⏳ Next |
+| 6. Kernel and bootloader | 10 | Linux 6.18.10, `/etc/fstab`, GRUB | 🔧 In progress |
+| 7. First boot | 11 | Bootable system | ⏳ |
+
+Each chapter has a detailed write-up in [`docs/`](docs/), and [`docs/lfs-build-flow.md`](docs/lfs-build-flow.md) explains how the stages connect.
+
+## Design decisions
+
+| Decision | Alternative | Rationale |
+|---|---|---|
+| systemd edition | SysVinit edition | cgroup-based service management, per-service sandboxing (`ProtectSystem=`, `NoNewPrivileges=`), and `systemd-analyze` for measurable boot performance |
+| Build inside a VirtualBox VM | Bare metal | Snapshots before risky steps, no risk to a working machine, and a reproducible hardware profile |
+| Dedicated partition at `/mnt/lfs` | Directory on the host root | The target filesystem stays separate and can later be booted directly |
+| Unprivileged `lfs` user for Chapters 5 and 6 | Building as root | A mistake in a build script cannot overwrite host files |
+| Run every test suite, and diagnose each failure | Skip tests to save time | Known failures are confirmed against the book, and new ones are investigated (see [engineering challenges](docs/engineering-challenges.md)) |
+| `-j1` and `TIMEOUTFACTOR=30` for timing-sensitive tests | Accept timeouts as failures | Separates VM resource contention from real defects |
+| Checksums verified before any build | Trust the mirrors | Integrity of every source tarball and patch ([`01-verify-sources.sh`](scripts/01-verify-sources.sh)) |
+| Screenshot evidence for each verification step | Notes only | Every claim in the docs can be traced to captured output |
+
+## Security and hardening
+
+Full details: [`docs/kernel-and-hardening.md`](docs/kernel-and-hardening.md).
+
+**Userspace (already in place).** GCC is built with `--enable-default-pie` and `--enable-default-ssp`, so every Chapter 8 binary is a position-independent executable (full ASLR) with stack canaries by default.
+
+**Kernel (in progress).** On top of the options the book requires (KASLR, `STACKPROTECTOR_STRONG`, no uevent helper, no firmware user-helper), additional hardening options are evaluated one by one, and drivers the VirtualBox guest does not need are left out to reduce the attack surface. Nothing is marked as applied until it is confirmed in the final `.config`.
+
+**Build process.** Sources are verified against checksums, Chapters 5 and 6 run as an unprivileged user, and the chroot starts with an empty environment.
+
+## Verification and testing
+
+Every Chapter 8 package was tested where the book provides a test suite. Failures were classified as one of:
+
+- **Real defect, fixed.** Example: Kbd failed because `libbz2.so.1` was missing; the cause was traced through `dlopen` in the source.
+- **Environment issue.** Examples: Glibc timeouts under VM load; Perl ICMPv6 depending on the VM's network.
+- **Flaky under parallel load.** Examples: util-linux `script/options` and a systemd fuzz test both passed when re-run alone.
+- **Known and documented by the LFS book.** Examples: tar capabilities, e2fsprogs `m_assume_storage_prezeroed`, systemd `test-namespace`.
+
+The full log, with screenshots, is in [`docs/engineering-challenges.md`](docs/engineering-challenges.md). The Chapter 8 evidence index is in [`docs/chapter-08-installing-basic-system-software.md`](docs/chapter-08-installing-basic-system-software.md).
+
+## Benchmarks
+
+**Pending until first boot.** Boot time (`systemd-analyze`), disk footprint, idle RAM, and running services will be measured on the LFS system and on the Debian host with the same method. See [`benchmarks/`](benchmarks/).
+
+## Repository layout
 
 ```text
-LFS-13.0-Systemd-Build-Notes/
+.
 ├── README.md
 ├── docs/
-│   ├── chapter-01-introduction.md
-│   ├── chapter-02-preparing-host-system.md
-│   ├── chapter-03-packages-and-patches.md
-│   ├── chapter-04-final-preparations.md
-│   ├── chapter-05-compiling-cross-toolchain.md
-│   ├── chapter-06-cross-compiling-temporary-tools.md
-│   ├── chapter-07-entering-chroot-and-building-tools.md
-│   ├── chapter-08-installing-basic-system-software.md
-│   ├── chapter-09-system-configuration.md
-│   ├── chapter-10-making-lfs-system-bootable.md
-│   └── chapter-11-the-end.md
-├── troubleshooting/
-├── scripts/
-└── screenshots/
+│   ├── chapter-01 … chapter-11 *.md    detailed notes for each chapter
+│   ├── engineering-challenges.md        failures, diagnosis, fixes
+│   ├── kernel-and-hardening.md          kernel config and security decisions
+│   ├── lfs-build-flow.md                how the build stages connect
+│   └── lfs-glossary.md                  glossary of terms (Arabic)
+├── scripts/                             helper scripts (see scripts/README.md)
+├── benchmarks/                          method and results (pending)
+├── screenshots/chapter-08/              verification evidence
+└── .github/workflows/                   ShellCheck CI
 ```
 
----
+## Roadmap
 
-## Current Build Status
+- [x] Cross-toolchain and temporary system (Chapters 5 to 7)
+- [x] Final system: about 80 packages, all tested (Chapter 8)
+- [ ] Kernel 6.18.10: configure, harden, build, and commit `.config`
+- [ ] System configuration and GRUB (Chapters 9 and 10)
+- [ ] First boot
+- [ ] Benchmarks: boot time, footprint, RAM against the Debian baseline
+- [ ] Run `kernel-hardening-checker` and record the results
+- [ ] systemd service sandboxing review (`systemd-analyze security`)
+- [ ] Rebuild experiment with `_FORTIFY_SOURCE=3` and `-fstack-clash-protection`
+- [ ] Beyond LFS: SSH, firewall, and a minimal network stack
 
-The build has completed Chapter 8: Installing Basic System Software and is ready to begin Chapter 9: System Configuration.
+## Reference and disclaimer
 
-The temporary toolchain and temporary tools stages have been completed successfully.
+This is a personal engineering record, not a replacement for the official [LFS book](https://www.linuxfromscratch.org/lfs/view/13.0-systemd/). The commands reflect one specific build environment and may need changes on other systems.
 
-Current package: `Tcl 8.6.17`
+## License
 
-Current working directory inside chroot: `/sources/tcl8.6.17/unix`
-
-Current source directory variable: `SRCDIR=/sources/tcl8.6.17`
-
----
-
-## Completed Major Stages
-
-The following major stages have been completed:
-
-* Preparing the host system
-* Creating the LFS partition and mount point
-* Downloading packages and patches
-* Creating the temporary toolchain
-* Building cross-compilation tools
-* Building temporary tools
-* Changing ownership to `root`
-* Mounting virtual kernel file systems
-* Entering the chroot environment
-* Creating essential system directories
-* Creating basic `/etc/passwd` and `/etc/group` files
-* Creating the `tester` user
-* Creating initial log files
-* Building temporary tools inside chroot
-* Cleaning temporary documentation and `.la` files
-* Removing `/tools`
-* Completed Chapter 8 final system software
-
----
-
-## Chapter Progress
-
-| Chapter                                                  | Status                    |
-| -------------------------------------------------------- | ------------------------- |
-| Chapter 1 - Introduction                                 | In progress documentation |
-| Chapter 2 - Preparing the Host System                    | Completed                 |
-| Chapter 3 - Packages and Patches                         | Completed                 |
-| Chapter 4 - Final Preparations                           | Completed                 |
-| Chapter 5 - Compiling a Cross-Toolchain                  | Completed                 |
-| Chapter 6 - Cross Compiling Temporary Tools              | Completed                 |
-| Chapter 7 - Entering Chroot and Building Temporary Tools | Completed                 |
-| Chapter 8 - Installing Basic System Software             | Completed                 |
-| Chapter 9 - System Configuration                         | Not started               |
-| Chapter 10 - Making the LFS System Bootable              | Not started               |
-| Chapter 11 - The End                                     | Not started               |
-
----
-
-## Important Build Notes
-
-The LFS base path before entering chroot is:
-
-```bash
-/mnt/lfs
-```
-
-The main environment variable used before chroot was:
-
-```bash
-LFS=/mnt/lfs
-```
-
-The temporary toolchain was built using:
-
-```bash
-/mnt/lfs/tools
-```
-
-The target triplet used during the build was:
-
-```bash
-x86_64-lfs-linux-gnu
-```
-
-Inside the chroot environment, the system is built from:
-
-```bash
-/sources
-```
-
----
-
-## Important Troubleshooting Notes
-
-Several issues were encountered and resolved during the build.
-
-### Glibc Test Timeouts
-
-Some Glibc tests failed because of timeouts inside VirtualBox.
-
-The likely cause was high system load, GNOME resource usage, Firefox usage, and high I/O wait.
-
-The issue was handled by closing unnecessary applications and running the failed tests individually with a higher timeout factor:
-
-```bash
-TIMEOUTFACTOR=30 make -j1 test t=<test-name>
-```
-
-The following tests passed after being run individually:
-
-```text
-stdlib/test-bz22786
-stdlib/test-cxa_atexit-race2
-libio/tst-asprintf-null
-```
-
-The remaining known failure was:
-
-```text
-io/tst-lchmod
-```
-
-This failure is considered expected inside the chroot environment.
-
-### Glibc Installation Issue
-
-During Glibc installation, a previous `sed` command caused a Makefile issue where `$echo` remained instead of `echo`.
-
-The error message was similar to:
-
-```text
-/bin/sh: line 1: cho: command not found
-```
-
-The issue was fixed before continuing the build.
-
----
-
-## Documentation Method
-
-Each chapter document is intended to include:
-
-* Chapter purpose
-* Required commands
-* Explanation of important commands
-* Expected output
-* Verification steps
-* Problems encountered
-* Fixes applied
-* Final result
-
-This approach keeps the main README clean while keeping the detailed technical work inside the `docs/` directory.
-
----
-
-## Why This Project Matters
-
-Linux From Scratch is not just a Linux installation project.
-
-It is a deep learning process that explains how the core parts of a Linux system are built and connected, including:
-
-* Toolchains
-* Compilers
-* Libraries
-* Shell utilities
-* System directories
-* Boot process
-* System configuration
-* Package compilation
-* Dependency relationships
-
-This knowledge is useful for Linux administration, operating system customization, secure system design, and building controlled environments for labs or academic use.
-
----
-
-## Future Direction
-
-After completing the LFS build, this repository may be extended with:
-
-* More detailed chapter notes
-* Build screenshots
-* Troubleshooting records
-* Reusable helper scripts
-* System customization notes
-* Notes for building controlled academic Linux environments
-
----
-
-## Disclaimer
-
-This repository is not a replacement for the official Linux From Scratch book.
-
-It is a personal technical documentation project based on my own build environment, practical notes, errors, fixes, and learning process.
-
-Commands and notes may need adjustment on other systems.
-=======
-# Linux From Scratch 13.0 Systemd — Build Notes
-
-This repository documents my hands-on journey building a Linux From Scratch (LFS) 13.0 Systemd system from source.
-
-## Purpose
-
-The goal is to preserve practical build notes, successful commands, validation steps, and troubleshooting records collected while following the official LFS book.
-
-This repository is not an official LFS guide. It is a practical technical record intended to support future rebuilds and help others understand the build process more clearly.
-
-## Reference
-
-Official Linux From Scratch documentation:
-
-https://www.linuxfromscratch.org/
-
-## Build Environment
-
-* Host system: Debian running inside VirtualBox
-* LFS edition: 13.0 Systemd
-* Main LFS path: `/mnt/lfs`
-* Build method: Manual compilation from source
-* Current progress: Chapter 8 completed; preparing to begin Chapter 9 system configuration
-
-## Repository Structure
-
-* `docs/` — Notes organized by build stage
-* `troubleshooting/` — Errors, causes, and verified fixes
-* `scripts/` — Small helper and verification scripts
-* `screenshots/` — Selected screenshots of important milestones
-
-## Important Note
-
-Always refer to the official LFS book before executing commands. The notes in this repository reflect a specific build environment and may require adjustments on other systems.
-
-
-## Current Build Progress
-
-- ✅ Chapter 8 — Installing Basic System Software: Completed
-- ⏭️ Chapter 9 — System Configuration: Next
-
-See the [Chapter 8 Completion Record](docs/chapter-08-installing-basic-system-software.md) for verification details and screenshot evidence.
+Documentation and screenshots are under [CC BY 4.0](LICENSE-docs). Scripts are under the [MIT License](LICENSE).
