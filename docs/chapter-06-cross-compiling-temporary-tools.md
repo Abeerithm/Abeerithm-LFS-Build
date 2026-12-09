@@ -1,9 +1,5 @@
 # Chapter 6 — Cross Compiling Temporary Tools
 
-> Repository: `github.com/Abeerithm/LFS-13.0-Systemd-Build-Notes`  
-> Local repository path: `~/Projects/LFS-13.0-Systemd-Build-Notes`  
-> Review branch: `docs-audit-lfs13`  
-> Status: **Draft for review — do not commit or push yet**  
 > Book source: *Linux From Scratch — Version 13.0-systemd*, Chapter 6  
 > Actual LFS mount point used in this build: `/mnt/lfs`  
 > Build user: `lfs`
@@ -678,7 +674,7 @@ ls -l "$LFS/usr/bin/"{find,xargs,locate,updatedb}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/usr/bin/find
@@ -746,7 +742,7 @@ no output
 
 ### Executed in this build
 
-The retained transcript confirmed that:
+The saved build notes confirmed that:
 
 ```bash
 grep extras Makefile.in
@@ -773,7 +769,7 @@ ls -l "$LFS/usr/bin/"{gawk,awk}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/usr/bin/awk -> gawk
@@ -836,7 +832,7 @@ ls -l "$LFS/usr/bin/"{grep,egrep,fgrep}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/usr/bin/grep
@@ -898,7 +894,7 @@ ls -l "$LFS/usr/bin/"{gzip,gunzip,zcat}
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/usr/bin/gzip
@@ -963,7 +959,7 @@ ls -l "$LFS/usr/bin/make"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 GNU Make 4.4.1
@@ -1026,7 +1022,7 @@ ls -l "$LFS/usr/bin/patch"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 GNU patch 2.8
@@ -1089,7 +1085,7 @@ ls -l "$LFS/usr/bin/sed"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 /mnt/lfs/usr/bin/sed (GNU sed) 4.9
@@ -1152,7 +1148,7 @@ ls -l "$LFS/usr/bin/tar"
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 tar (GNU tar) 1.35
@@ -1230,7 +1226,7 @@ test ! -e "$LFS/usr/lib/liblzma.la" \
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 xz (XZ Utils) 5.8.2
@@ -1288,7 +1284,7 @@ This edit prevents the incorrect host-library path injection.
 
 ### Executed in this build
 
-The retained transcript confirmed execution of:
+The saved build notes confirmed execution of:
 
 ```bash
 sed '6031s/$add_dir//' -i ltmain.sh
@@ -1332,7 +1328,7 @@ rm -v "$LFS/usr/lib/"lib{bfd,ctf,ctf-nobfd,opcodes,sframe}.{a,la}
 
 ### Executed in this build
 
-The retained transcript confirmed removal of:
+The saved build notes confirmed removal of:
 
 ```text
 libbfd.a
@@ -1415,7 +1411,7 @@ mv -v mpc-1.3.1 mpc
 
 ### Executed in this build
 
-The retained transcript confirmed the directories:
+The saved build notes confirmed the directories:
 
 ```text
 gmp
@@ -1442,7 +1438,7 @@ esac
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 gcc/config/i386/t-linux64
@@ -1473,7 +1469,7 @@ libstdc++-v3/include/Makefile.in:thread_header = gthr-posix.h
 
 ### Executed in this build
 
-The retained transcript confirmed exactly these two values.
+The saved build notes confirmed exactly these two values.
 
 ### Create a dedicated build directory
 
@@ -1490,7 +1486,7 @@ unset {C,CPP,CXX,LD}FLAGS
 
 ### Executed in this build
 
-The retained transcript confirmed execution of:
+The saved build notes confirmed execution of:
 
 ```bash
 unset {C,CPP,CXX,LD}FLAGS
@@ -1561,7 +1557,7 @@ Expected:
 
 ### Executed in this build
 
-The retained transcript confirmed:
+The saved build notes confirmed:
 
 ```text
 '/mnt/lfs/usr/bin/cc' -> 'gcc'
@@ -1836,66 +1832,4 @@ Capture selected tool versions:
   "$LFS/usr/bin/tar" --version | head -n 1
   "$LFS/usr/bin/xz" --version | head -n 1
 } | tee "$REPO_ROOT/logs/chapter-06/selected-tool-versions.txt"
-```
-
----
-
-## Chapter 6 approval checklist
-
-Before moving to Chapter 7 documentation:
-
-```text
-[ ] Review all commands in this file
-[ ] Confirm all Chapter 6 work runs as lfs, not root
-[ ] Confirm exact package order
-[ ] Confirm host tic build for Ncurses
-[ ] Confirm /mnt/lfs/bin/sh -> bash
-[ ] Confirm chroot moved to /mnt/lfs/usr/sbin
-[ ] Confirm Findutils binaries
-[ ] Confirm awk -> gawk
-[ ] Confirm Grep binaries
-[ ] Confirm Gzip binaries
-[ ] Confirm Make 4.4.1
-[ ] Confirm Patch 2.8
-[ ] Confirm Sed 4.9
-[ ] Confirm Tar 1.35
-[ ] Confirm Xz 5.8.2
-[ ] Confirm liblzma.la removed
-[ ] Confirm Binutils Pass 2 cleanup
-[ ] Confirm GCC Pass 2 thread header override
-[ ] Confirm GCC Pass 2 unset flags step
-[ ] Confirm /mnt/lfs/usr/bin/cc -> gcc
-[ ] Confirm /mnt/lfs/usr/lib64 does not exist
-[ ] Capture logs/chapter-06 evidence
-[ ] Do not commit or push until explicit approval
-```
-
----
-
-## Suggested repository placement
-
-Place this reviewed file at:
-
-```text
-docs/chapter-06-cross-compiling-temporary-tools.md
-```
-
-Suggested companion evidence files:
-
-```text
-logs/chapter-06/environment.txt
-logs/chapter-06/key-temporary-tools.txt
-logs/chapter-06/links-and-cleanup-checks.txt
-logs/chapter-06/selected-tool-versions.txt
-```
-
----
-
-## Current approval state
-
-```text
-DRAFT — CHAPTER 6 ONLY
-DO NOT COMMIT
-DO NOT PUSH
-WAITING FOR REVIEW AND EVIDENCE CAPTURE
 ```

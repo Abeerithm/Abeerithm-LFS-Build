@@ -1,9 +1,5 @@
 # Chapter 2 — Preparing the Host System
 
-> **Repository:** `github.com/Abeerithm/LFS-13.0-Systemd-Build-Notes`  
-> **Local repository path:** `~/Projects/LFS-13.0-Systemd-Build-Notes`  
-> **Review branch:** `docs-audit-lfs13`  
-> **Documentation status:** Reviewed and approved for GitHub upload  
 > **Book baseline:** *Linux From Scratch — Version 13.0-systemd*, Chapter 2  
 > **Actual mount point used in this build:** `/mnt/lfs`
 
@@ -224,7 +220,7 @@ Do not continue until the output shows `OK` for all required tools, aliases, com
 
 ### Executed in this build
 
-The original validator output is not preserved in the retained transcript. The later successful build of the cross-toolchain confirms that the host environment was sufficiently functional, but this does not replace the validator output as historical evidence.
+The original validator output is not preserved in the saved build notes. The later successful build of the cross-toolchain confirms that the host environment was sufficiently functional, but this does not replace the validator output as historical evidence.
 
 ### Rebuild note
 
@@ -392,13 +388,13 @@ For a first LFS build, keep the layout simple unless there is a clear reason to 
 
 ### Executed in this build
 
-The retained transcript confirms the final mount point:
+The saved build notes confirms the final mount point:
 
 ```text
 /mnt/lfs
 ```
 
-The exact historical disk and partition device names are not preserved in the conversation transcript.
+The exact historical disk and partition device names are not preserved in the saved build notes.
 
 ---
 
@@ -530,7 +526,7 @@ A new swap partition reports FSTYPE swap, if one was created.
 
 ## Executed in this build
 
-The retained transcript does not preserve the original `mkfs` command output. The later build confirms that the filesystem mounted successfully at `/mnt/lfs` and supported the complete build process.
+The saved build notes does not preserve the original `mkfs` command output. The later build confirms that the filesystem mounted successfully at `/mnt/lfs` and supported the complete build process.
 
 ---
 
@@ -607,7 +603,7 @@ When logging in through a graphical display manager, `.bash_profile` may not be 
 
 ### Executed in this build
 
-The retained transcript does not confirm whether persistence was configured. The verified manual export was sufficient for the active build session.
+The saved build notes does not confirm whether persistence was configured. The verified manual export was sufficient for the active build session.
 
 ---
 
@@ -685,7 +681,7 @@ The confirmed mount point used throughout this build was:
 /mnt/lfs
 ```
 
-The original device-specific mount command is not preserved in the transcript.
+The original device-specific mount command is not preserved in the build notes.
 
 ---
 
@@ -704,7 +700,7 @@ sudo mount -v -t ext4 /dev/<home-partition> "$LFS/home"
 
 ### Executed in this build
 
-The retained transcript does not show a multi-partition layout. Do not add optional mounts unless the current build design requires them.
+The saved build notes does not show a multi-partition layout. Do not add optional mounts unless the current build design requires them.
 
 ---
 
@@ -727,7 +723,7 @@ free -h
 
 ### Executed in this build
 
-The transcript later showed active swap usage inside the Debian VM during performance diagnosis. The exact swap device is not preserved in the retained transcript.
+The build notes later show active swap usage inside the Debian VM during performance diagnosis. The exact swap device is not preserved in the saved build notes.
 
 ---
 
@@ -758,7 +754,7 @@ umask
 
 ### Executed in this build
 
-The transcript does not confirm whether the Debian host `/etc/fstab` was modified. The build did use `/mnt/lfs` consistently across sessions.
+The build notes does not confirm whether the Debian host `/etc/fstab` was modified. The build did use `/mnt/lfs` consistently across sessions.
 
 ---
 
@@ -887,7 +883,7 @@ The mount does not use nosuid or nodev.
 
 # Historical Record for This Build
 
-## Confirmed from the build conversation
+## Confirmed from the build notes
 
 ```text
 Host environment: Debian VM on VirtualBox
@@ -896,7 +892,7 @@ Verified LFS var: /mnt/lfs
 Verified umask:   0022
 ```
 
-## Not preserved in the retained transcript
+## Not preserved in the saved build notes
 
 ```text
 Exact disk device
@@ -909,17 +905,3 @@ Whether the Debian host /etc/fstab was modified
 ```
 
 These values are intentionally not guessed.
-
----
-
-# Approval State
-
-```text
-APPROVED FOR GITHUB UPLOAD
-Scope: Chapter 2 only
-Branch: docs-audit-lfs13
-Commit: not created
-Push: not performed
-```
-
-The file is self-contained: it includes all Chapter 2 execution commands, validation commands, safety gates, build-specific facts confirmed from the transcript, and explicit variables where the original device names are unavailable.

@@ -13,7 +13,7 @@ echo "=== LFS Chapter 7: Enter Chroot ==="
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "ERROR: This script must be run as root."
-  echo "Use: sudo ./scripts/chapter-07-enter-chroot.sh"
+  echo "Use: sudo ./scripts/chapter-07-chroot/enter-chroot.sh"
   exit 1
 fi
 
@@ -91,7 +91,7 @@ fi
 
 echo
 echo "[4] Final mount verification"
-findmnt | grep "$LFS" || true
+findmnt -R "$LFS" || true
 
 echo
 echo "[5] Entering chroot"

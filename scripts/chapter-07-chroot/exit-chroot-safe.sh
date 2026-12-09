@@ -13,7 +13,7 @@ echo "=== LFS Chapter 7: Safe Chroot Cleanup ==="
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "ERROR: This script must be run as root."
-  echo "Use: sudo ./scripts/chapter-07-exit-chroot-safe.sh"
+  echo "Use: sudo ./scripts/chapter-07-chroot/exit-chroot-safe.sh"
   exit 1
 fi
 
@@ -36,7 +36,7 @@ fi
 
 echo
 echo "[2] Current LFS mounts"
-findmnt | grep "$LFS" || {
+findmnt -R "$LFS" || {
   echo "No active mounts found under $LFS."
   exit 0
 }
@@ -45,8 +45,12 @@ echo
 echo "[3] Checking for processes using $LFS"
 
 if command -v fuser >/dev/null 2>&1; then
-  if fuser -vm "$LFS" >/tmp/lfs-fuser-output.txt 2>&1; then
-    cat /tmp/lfs-fuser-output.txt
+  # Use a private temporary file: a fixed name in /tmp, written as root,
+  # could be pre-created or symlinked by another user.
+  fuser_out="$(mktemp)"
+  trap 'rm -f "$fuser_out"' EXIT
+  if fuser -vm "$LFS" >"$fuser_out" 2>&1; then
+    cat "$fuser_out"
     echo
     echo "WARNING: Some processes may still be using $LFS."
     echo "Close terminals or processes inside chroot before unmounting."
@@ -83,7 +87,18 @@ unmount_if_mounted "$LFS/sys"
 echo
 echo "[5] Final verification"
 
-if findmnt | grep "$LFS"; then
+# Check each virtual filesystem by exact mount point. A plain
+# `findmnt | grep "$LFS"` would also match unrelated paths such as /mnt/lfs2,
+# and would always match $LFS itself, which stays mounted on purpose.
+still_mounted=0
+for target in "$LFS/dev/shm" "$LFS/dev/pts" "$LFS/dev" "$LFS/run" "$LFS/proc" "$LFS/sys"; do
+  if findmnt "$target" >/dev/null 2>&1; then
+    echo "Still mounted: $target"
+    still_mounted=1
+  fi
+done
+
+if [[ "$still_mounted" -eq 1 ]]; then
   echo
   echo "WARNING: Some LFS mounts are still active."
   echo "Review the remaining mounts above before shutting down."

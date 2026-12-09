@@ -1,0 +1,12 @@
+Documentation license
+
+Copyright (c) 2026 Abeer Alkhalifa
+
+The documentation and screenshots in this repository (everything except the
+contents of scripts/) are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Commands quoted from the Linux From Scratch book remain under the LFS book's
+own license: https://www.linuxfromscratch.org/lfs/view/13.0-systemd/appendices/licenses.html
