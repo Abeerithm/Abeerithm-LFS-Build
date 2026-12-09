@@ -1,6 +1,6 @@
 # Benchmarks
 
-> **Status: Pending.** The LFS system has not booted yet (Chapter 10 is in progress). Every number below is a placeholder until it is measured on the real system.
+> **Status: In progress.** The LFS system booted for the first time on 9 December 2026. Boot time has two recorded samples so far. Footprint, memory, and the Debian baseline are still pending.
 
 ## Goals
 
@@ -25,7 +25,7 @@ The Debian host is measured with the same commands, in the same VM settings, as 
 
 ## Method
 
-Each value is the median of 5 cold boots. The VM is fully powered off between runs.
+The target is the median of 5 cold boots, with the VM fully powered off between runs. Until 5 runs exist, each run is listed on its own.
 
 ### Boot time
 
@@ -63,11 +63,23 @@ ss -tulpn
 
 ## Results
 
+### Boot time (`systemd-analyze`)
+
+| Run | Date | Kernel | Userspace | Total | `graphical.target` reached | Evidence |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-09 | 2.758 s | 9.089 s | 11.848 s | 9.088 s | Screenshot from the author (TODO: add to `media/first-boot/`) |
+| 2 | 2026-12-09 | 3.096 s | 10.290 s | 13.386 s | 10.289 s | [recording](../media/first-boot/lfs-boot-to-poweroff.webm), [frame](../media/first-boot/05-systemd-analyze.png) |
+
+Notes:
+
+- Both runs are cold boots under VirtualBox. Neither includes firmware or GRUB time: with legacy BIOS boot, `systemd-analyze` only reports the kernel and userspace phases.
+- Run 2 shows `systemd-journald` reporting that a journal file was "corrupted or uncleanly shut down, renaming and replacing it". That points to an unclean shutdown of the previous boot, and the recovery may have added time to the userspace phase.
+- Next step: `systemd-analyze blame` and `critical-chain`, to see which units take up most of the ~9 to 10 s of userspace.
+
+### Everything else
+
 | Metric | LFS 13.0-systemd | Debian host | Notes |
 |---|---|---|---|
-| Boot: kernel | Pending | Pending | |
-| Boot: userspace | Pending | Pending | |
-| Boot: total | Pending | Pending | |
 | Root filesystem used | Pending | Pending | |
 | Kernel image size | Pending | Pending | |
 | RAM used at idle | Pending | Pending | |

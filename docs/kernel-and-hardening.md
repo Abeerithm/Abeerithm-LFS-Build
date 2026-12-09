@@ -1,6 +1,6 @@
 # Kernel Configuration and Hardening Decisions
 
-> **Status:** Linux 6.18.10 is currently being configured and built for Chapter 10. The sections marked `TODO` are filled from the real `.config` once the build finishes. Nothing here is claimed until it has been checked against that file.
+> **Status:** Linux 6.18.10 is built and boots (`#1 SMP PREEMPT_DYNAMIC`, 9 Dec 2026). The final `.config` is still in the build VM. The sections marked `TODO` are filled once it has been copied into this repository. Nothing here is claimed until it has been checked against that file.
 
 ## 1. Goals
 
