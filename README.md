@@ -1,8 +1,38 @@
 # Linux From Scratch 13.0-systemd: Build Notes
 
+![LFS](https://img.shields.io/badge/LFS-13.0--systemd-1f6feb)
+![Kernel](https://img.shields.io/badge/kernel-6.18.10-orange)
+![Init](https://img.shields.io/badge/init-systemd%20259.1-blue)
+![Boot](https://img.shields.io/badge/boot-11.8%20s-success)
+![Status](https://img.shields.io/badge/status-boots%20%E2%9C%85-brightgreen)
+![ShellCheck](https://github.com/abeeralkhalifa/LFS-13.0-Systemd-Build-Notes/actions/workflows/shellcheck.yml/badge.svg)
+
+<p align="center">
+  <img src="media/first-boot/lfs-boot.gif" alt="LFS 13.0-systemd booting from power-on to login and systemd-analyze" width="648">
+  <br>
+  <em>First boot, 9 December 2026: power-on → GRUB 2.14 → Linux 6.18.10 → systemd 259.1 → login → <code>systemd-analyze</code> (2.5× speed). <a href="media/first-boot/">Full recording and frames</a></em>
+</p>
+
 A Linux system built from source, package by package, following the [Linux From Scratch](https://www.linuxfromscratch.org/) 13.0-systemd book, with the engineering record kept alongside it: the build stages, the design decisions, every test failure and how it was diagnosed, and the hardening choices for the kernel.
 
-> **Status:** ✅ **The system boots.** LFS 13.0-systemd runs on its own Linux 6.18.10 kernel and GRUB 2.14 under VirtualBox. First boot: 9 December 2026, with `systemd-analyze` reporting 11.8 s (2.8 s kernel + 9.1 s userspace). [Watch the boot recording](media/first-boot/).
+## 🎉 Milestone: first boot
+
+> *"Welcome to Linux From Scratch!"*
+
+On **9 December 2026**, the system booted for the first time on its own kernel and bootloader. Every one of the roughly 80 packages in its userspace was compiled from source in this project.
+
+```text
+Linux lfs 6.18.10 #1 SMP PREEMPT_DYNAMIC Wed Dec 9 10:07:46 +03 2026 x86_64 GNU/Linux
+Startup finished in 2.758s (kernel) + 9.089s (userspace) = 11.848s
+```
+
+| | |
+|---|---|
+| Toolchain | GCC 15.2.0 · Glibc 2.43 · Binutils |
+| Init | systemd 259.1 |
+| Kernel / bootloader | Linux 6.18.10 · GRUB 2.14 |
+| Platform | x86_64, VirtualBox |
+| Journey | Host prep → cross-toolchain → chroot → 80+ packages built and tested → kernel → **boot** |
 
 Maintained by **Abeer Alkhalifa**.
 

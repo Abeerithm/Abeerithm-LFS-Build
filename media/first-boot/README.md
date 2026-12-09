@@ -6,6 +6,8 @@ A recording of the LFS system starting from power-on, made with VirtualBox's bui
 
 It shows the VirtualBox firmware, the boot-device menu, GRUB, the kernel and systemd start-up, a root login on `tty1`, `systemd-analyze`, and a clean `poweroff`.
 
+**[lfs-boot.gif](lfs-boot.gif)** · the same boot at 2.5× speed, cropped to the text area (1.1 MB), used at the top of the main README.
+
 | # | Frame | What it shows |
 |---|---|---|
 | 1 | [01-virtualbox-firmware.png](01-virtualbox-firmware.png) | VM power-on |
